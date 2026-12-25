@@ -9,16 +9,28 @@ from urllib.parse import urlparse
 
 import bcrypt
 import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError, InvalidHashError
 
 from app.core.config import get_settings
 
+_argon2_hasher = PasswordHasher(time_cost=2, memory_cost=65536, parallelism=2)
+
 
 def hash_password(plain_password: str) -> str:
-    salt = bcrypt.gensalt(rounds=12)
-    return bcrypt.hashpw(plain_password.encode("utf-8"), salt).decode("utf-8")
+    """Hash passwords using Argon2id (OWASP recommended)."""
+    return _argon2_hasher.hash(plain_password)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Verify Argon2id hashes, with backward compatibility for legacy bcrypt hashes."""
+    if not hashed_password:
+        return False
+    if hashed_password.startswith("$argon2"):
+        try:
+            return _argon2_hasher.verify(hashed_password, plain_password)
+        except (VerifyMismatchError, InvalidHashError):
+            return False
     try:
         return bcrypt.checkpw(
             plain_password.encode("utf-8"),

@@ -365,3 +365,39 @@ class AuditLog(Base):
     ip_address = Column(String(64), nullable=True)
     details = Column(JSON, default=dict, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+
+
+class SimulationExperiment(Base):
+    """Controlled load-test / virtual session experiment (strictly labeled load_test)."""
+    __tablename__ = "simulation_experiments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    website_id = Column(Integer, ForeignKey("websites.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    name = Column(String(160), nullable=False)
+    status = Column(String(32), default="queued", nullable=False, index=True)
+    # queued, running, paused, completed, stopped, failed
+    traffic_type = Column(String(32), default="load_test", nullable=False)  # always load_test
+    virtual_session_count = Column(Integer, default=5, nullable=False)
+    concurrent_browsers = Column(Integer, default=2, nullable=False)
+    test_duration_seconds = Column(Integer, default=15, nullable=False)
+    request_rate_per_min = Column(Integer, default=30, nullable=False)
+    ramp_up_seconds = Column(Integer, default=2, nullable=False)
+    cooldown_seconds = Column(Integer, default=2, nullable=False)
+    page_sequence = Column(JSON, default=lambda: ["/"], nullable=False)
+
+    # Measured results (never mixed with real_visitor analytics)
+    completed_sessions = Column(Integer, default=0, nullable=False)
+    total_requests = Column(Integer, default=0, nullable=False)
+    failed_requests = Column(Integer, default=0, nullable=False)
+    requests_per_second = Column(Float, default=0.0, nullable=False)
+    avg_response_time_ms = Column(Float, default=0.0, nullable=False)
+    error_rate_percent = Column(Float, default=0.0, nullable=False)
+    status_code_distribution = Column(JSON, default=dict, nullable=False)
+    current_page = Column(String(500), default="", nullable=False)
+    logs = Column(JSON, default=list, nullable=False)
+    control_state = Column(String(16), default="run", nullable=False)  # run, pause, stop
+
+    started_at = Column(DateTime(timezone=True), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)

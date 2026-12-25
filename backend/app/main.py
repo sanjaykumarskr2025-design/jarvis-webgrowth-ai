@@ -13,9 +13,11 @@ from app.api.routes import (
     auth,
     automation,
     dashboard,
+    monitoring,
     notifications,
     seo,
     settings as settings_routes,
+    simulations,
     traffic,
     websites,
     ws,
@@ -101,6 +103,8 @@ def create_app() -> FastAPI:
     app.include_router(dashboard.router, prefix=api_prefix)
     app.include_router(websites.router, prefix=api_prefix)
     app.include_router(automation.router, prefix=api_prefix)
+    app.include_router(simulations.router, prefix=api_prefix)
+    app.include_router(monitoring.router, prefix=api_prefix)
     app.include_router(traffic.router, prefix=api_prefix)
     app.include_router(seo.router, prefix=api_prefix)
     app.include_router(ai.router, prefix=api_prefix)

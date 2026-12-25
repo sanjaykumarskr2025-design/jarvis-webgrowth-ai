@@ -9,11 +9,13 @@ import {
   Bell,
   Bot,
   FileText,
+  Gauge,
   Globe,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
+  Radio,
   Search,
   SearchCheck,
   Settings,
@@ -30,16 +32,18 @@ import { useToast } from "../ui/toast";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Command Center", icon: LayoutDashboard },
   { href: "/websites", label: "My Websites", icon: Globe },
   { href: "/automation", label: "Browser Automation", icon: Bot },
+  { href: "/simulation", label: "Traffic Simulation", icon: Gauge },
+  { href: "/monitoring", label: "Live Monitoring", icon: Radio },
   { href: "/traffic", label: "Traffic Intelligence", icon: Activity },
   { href: "/seo", label: "SEO Intelligence", icon: SearchCheck },
-  { href: "/ai-assistant", label: "AI Growth Assistant", icon: Sparkles },
+  { href: "/ai-assistant", label: "AI Analysis", icon: Sparkles },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/reports", label: "Reports", icon: FileText },
   { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/settings", label: "Personal Settings", icon: Settings },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

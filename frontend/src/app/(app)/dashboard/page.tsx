@@ -112,34 +112,36 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* B. KPI Cards */}
+      {/* B. KPI Cards — 3-Way Separation: Real Visitors vs Automated Test vs Load-Test */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          label="Genuine Visitors"
+          label="Real Visitor Analytics"
           value={m.total_genuine_visitors}
-          sublabel={`Isolated test events: ${m.automated_test_events}`}
+          sublabel={`Organic: ${m.organic_traffic} · Referral: ${m.referral_traffic}`}
           icon={<Users className="w-4 h-4" />}
-          badge={<Badge variant="success">Verified</Badge>}
+          badge={<Badge variant="success">Real Only</Badge>}
           accent="success"
         />
         <StatCard
-          label="Organic Traffic"
-          value={m.organic_traffic}
-          sublabel={m.total_genuine_visitors ? `${Math.round((m.organic_traffic / m.total_genuine_visitors) * 100)}% of genuine` : "0% of genuine"}
-          icon={<SearchCheck className="w-4 h-4" />}
-          accent="royal"
+          label="Automated Test Traffic"
+          value={m.automated_test_events}
+          sublabel={`${m.total_test_executions} recent browser run(s)`}
+          icon={<Bot className="w-4 h-4" />}
+          badge={<Badge variant="test">Test Only</Badge>}
+          accent="amber"
         />
         <StatCard
-          label="Referral Traffic"
-          value={m.referral_traffic}
-          sublabel={m.total_genuine_visitors ? `${Math.round((m.referral_traffic / m.total_genuine_visitors) * 100)}% of genuine` : "0% of genuine"}
-          icon={<Link2 className="w-4 h-4" />}
-          accent="royal"
+          label="Load-Test Traffic"
+          value={m.load_test_events ?? 0}
+          sublabel="Controlled simulation runs"
+          icon={<Activity className="w-4 h-4" />}
+          badge={<Badge variant="warning">load_test</Badge>}
+          accent="amber"
         />
         <StatCard
           label="Conversion Rate"
           value={`${m.conversion_rate}%`}
-          sublabel={`${m.conversions} conversion event(s)`}
+          sublabel={`${m.conversions} real conversion(s) · Avg ${formatMs(m.avg_response_time_ms)}`}
           icon={<TrendingUp className="w-4 h-4" />}
           accent="royal"
         />

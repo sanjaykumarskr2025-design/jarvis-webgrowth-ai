@@ -57,6 +57,7 @@ export interface DashboardSummary {
     avg_response_time_ms: number | null;
     avg_seo_score: number | null;
     automated_test_events: number;
+    load_test_events?: number;
     total_test_executions: number;
   };
   recent_executions: Array<{

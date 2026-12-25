@@ -36,7 +36,21 @@ def get_dashboard_summary(db: Session, *, user_id: int, is_admin: bool = False) 
     )
     test_count = (
         db.query(TrafficEvent)
-        .filter(TrafficEvent.website_id.in_(site_ids), TrafficEvent.is_test_traffic.is_(True))
+        .filter(
+            TrafficEvent.website_id.in_(site_ids),
+            TrafficEvent.is_test_traffic.is_(True),
+            TrafficEvent.data_source != "load_test",
+        )
+        .count()
+        if site_ids
+        else 0
+    )
+    load_test_count = (
+        db.query(TrafficEvent)
+        .filter(
+            TrafficEvent.website_id.in_(site_ids),
+            TrafficEvent.data_source == "load_test",
+        )
         .count()
         if site_ids
         else 0
@@ -102,6 +116,7 @@ def get_dashboard_summary(db: Session, *, user_id: int, is_admin: bool = False) 
             "avg_response_time_ms": avg_resp,
             "avg_seo_score": avg_seo,
             "automated_test_events": test_count,
+            "load_test_events": load_test_count,
             "total_test_executions": len(executions),
         },
         "recent_executions": [

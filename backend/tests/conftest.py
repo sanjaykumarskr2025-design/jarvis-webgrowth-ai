@@ -5,6 +5,7 @@ import sys
 os.environ["ENVIRONMENT"] = "test"
 os.environ["DATABASE_URL"] = "sqlite:///./test_jarvis.db"
 os.environ["JWT_SECRET_KEY"] = "test-secret-key-at-least-32-characters-long-123456"
+os.environ["ALLOW_PUBLIC_REGISTRATION"] = "true"
 
 BACKEND_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_ROOT not in sys.path:

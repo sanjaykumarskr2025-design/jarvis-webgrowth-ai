@@ -64,6 +64,12 @@ def register_user(
 
     # First registered user receives admin role for self-hosted bootstrap convenience.
     is_first_user = db.query(User).count() == 0
+    settings = get_settings()
+    if not is_first_user and not settings.ALLOW_PUBLIC_REGISTRATION:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Public registration is disabled in Personal Edition. Contact the owner/admin.",
+        )
     role = roles["admin"] if is_first_user else roles["user"]
 
     user = User(

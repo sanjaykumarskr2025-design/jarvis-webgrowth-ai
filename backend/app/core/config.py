@@ -13,10 +13,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "JARVIS WebGrowth AI"
-    APP_VERSION: str = "1.0.0"
+    APP_NAME: str = "JARVIS WebGrowth AI — Personal Edition"
+    APP_VERSION: str = "2.0.0"
     ENVIRONMENT: str = "development"
     DEBUG: bool = False
+    ALLOW_PUBLIC_REGISTRATION: bool = False  # Personal owner-controlled mode (first user bootstrap always allowed)
 
     DATABASE_URL: str = "sqlite:///./jarvis_webgrowth.db"
     REDIS_URL: str = ""
@@ -37,8 +38,11 @@ class Settings(BaseSettings):
     AUTOMATION_TIMEOUT_SECONDS: int = 30
     AUTOMATION_MAX_REDIRECTS: int = 5
     AUTOMATION_ALLOW_LOCALHOST_FOR_DEV: bool = False
+    SIMULATION_MAX_SESSIONS: int = 50
+    SIMULATION_MAX_CONCURRENT: int = 5
+    SIMULATION_MAX_RPS: int = 10
     AUTOMATION_USER_AGENT: str = (
-        "JARVIS-WebGrowth-TestBot/1.0 (+authorized-testing; not-human-traffic)"
+        "JARVIS-WebGrowth-TestBot/2.0 (+personal-authorized-testing; not-human-traffic)"
     )
 
     OLLAMA_BASE_URL: str = "http://localhost:11434"
