@@ -6,18 +6,26 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
+raw_db_url = (settings.DATABASE_URL or "").strip().strip('"').strip("'")
+if raw_db_url.startswith("DATABASE_URL="):
+    raw_db_url = raw_db_url[len("DATABASE_URL="):].strip()
+if raw_db_url.startswith("postgres://"):
+    raw_db_url = "postgresql+psycopg2://" + raw_db_url[len("postgres://"):]
+elif raw_db_url.startswith("postgresql://"):
+    raw_db_url = "postgresql+psycopg2://" + raw_db_url[len("postgresql://"):]
+
 connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
+if raw_db_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 
 engine = create_engine(
-    settings.DATABASE_URL,
+    raw_db_url,
     connect_args=connect_args,
     pool_pre_ping=True,
     future=True,
 )
 
-if settings.DATABASE_URL.startswith("sqlite"):
+if raw_db_url.startswith("sqlite"):
     @event.listens_for(engine, "connect")
     def _set_sqlite_pragma(dbapi_connection, _connection_record):
         cursor = dbapi_connection.cursor()
