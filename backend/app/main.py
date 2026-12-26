@@ -27,7 +27,7 @@ from app.core.logging_config import setup_logging
 from app.core.rate_limit import RateLimitMiddleware
 from app.db.base import Base
 from app.db.seed import ensure_default_roles
-from app.db.session import SessionLocal, engine
+from app.db.session import SessionLocal, check_db_status, engine
 import app.models.entities  # noqa: F401  -- ensure all models registered
 
 setup_logging()
@@ -97,6 +97,13 @@ def create_app() -> FastAPI:
             "version": settings.APP_VERSION,
             "environment": settings.ENVIRONMENT,
         }
+
+    @app.get("/health/db", tags=["System"])
+    def health_db():
+        status_info = check_db_status()
+        if status_info["status"] != "ok":
+            return JSONResponse(status_code=503, content=status_info)
+        return status_info
 
     api_prefix = "/api/v1"
     app.include_router(auth.router, prefix=api_prefix)
