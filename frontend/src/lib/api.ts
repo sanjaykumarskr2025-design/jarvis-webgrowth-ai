@@ -29,6 +29,13 @@ export function clearTokens(): void {
   window.localStorage.removeItem(REFRESH_KEY);
 }
 
+function notifyAuthExpired(): void {
+  clearTokens();
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("jw:auth-expired"));
+  }
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -39,7 +46,10 @@ export class ApiError extends Error {
 
 async function tryRefresh(): Promise<boolean> {
   const refresh = getRefreshToken();
-  if (!refresh) return false;
+  if (!refresh) {
+    notifyAuthExpired();
+    return false;
+  }
   try {
     const res = await fetch(`${API_BASE}/auth/refresh`, {
       method: "POST",
@@ -47,7 +57,7 @@ async function tryRefresh(): Promise<boolean> {
       body: JSON.stringify({ refresh_token: refresh }),
     });
     if (!res.ok) {
-      clearTokens();
+      notifyAuthExpired();
       return false;
     }
     const data = await res.json();
